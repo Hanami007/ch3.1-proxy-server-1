@@ -24,6 +24,10 @@ async function main() {
             title: 'Cloud Deployment',
             description: 'Deploy Backend to Render and Frontend to Netlify',
         },
+        {
+            title: 'ธราเทพ จันทร์ดำ',
+            description: 'รหัสนักเรียน: 6604101335',
+        },
     ];
 
     for (const t of initialTasks) {
