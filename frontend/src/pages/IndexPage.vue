@@ -28,6 +28,45 @@
         </q-banner>
       </div>
 
+      <!-- Form สร้าง Task ใหม่ -->
+      <q-card flat bordered class="q-mb-xl">
+        <q-card-section>
+          <div class="text-subtitle2 text-weight-bold q-mb-md">สร้างงานใหม่</div>
+          <div class="row q-col-gutter-md">
+            <div class="col-12 col-sm-6">
+              <q-input
+                v-model="newTask.title"
+                dense
+                outlined
+                label="ชื่องาน"
+                placeholder="ระบุชื่องาน..."
+                @keyup.enter="addTask"
+              />
+            </div>
+            <div class="col-12 col-sm-6">
+              <q-input
+                v-model="newTask.description"
+                dense
+                outlined
+                label="รายละเอียด (ไม่บังคับ)"
+                placeholder="ระบุรายละเอียด..."
+                @keyup.enter="addTask"
+              />
+            </div>
+            <div class="col-12">
+              <q-btn
+                color="primary"
+                label="เพิ่มงาน"
+                icon="add"
+                :loading="creatingTask"
+                @click="addTask"
+                class="full-width"
+              />
+            </div>
+          </div>
+        </q-card-section>
+      </q-card>
+
       <div class="row q-col-gutter-md">
         <div v-if="loading" class="col-12 flex justify-center q-pa-xl">
           <q-spinner-dots color="primary" size="3em" />
@@ -89,8 +128,13 @@ import { api } from 'boot/axios';
 
 const tasks = ref([]);
 const loading = ref(false);
+const creatingTask = ref(false);
 const errorMessage = ref('');
 const loadingErrorUrl = ref('');
+const newTask = ref({
+  title: '',
+  description: '',
+});
 
 const fetchTasks = async () => {
   loading.value = true;
@@ -106,6 +150,31 @@ const fetchTasks = async () => {
     loadingErrorUrl.value = api.defaults.baseURL + '/tasks';
   } finally {
     loading.value = false;
+  }
+};
+
+const addTask = async () => {
+  if (!newTask.value.title.trim()) {
+    errorMessage.value = 'กรุณาระบุชื่องาน';
+    return;
+  }
+
+  creatingTask.value = true;
+  errorMessage.value = '';
+
+  try {
+    const res = await api.post('/tasks', {
+      title: newTask.value.title,
+      description: newTask.value.description || null,
+    });
+
+    tasks.value.unshift(res.data.data);
+    newTask.value = { title: '', description: '' };
+  } catch (err) {
+    console.error('Create Task Error:', err);
+    errorMessage.value = 'ไม่สามารถสร้างงานได้';
+  } finally {
+    creatingTask.value = false;
   }
 };
 
