@@ -13,7 +13,7 @@ async function main() {
 
     const initialTasks = [
         {
-            title: 'Setup Project',
+            title: 'Setup Project2',
             description: 'Initial project structure with Express and Quasar',
         },
         {
